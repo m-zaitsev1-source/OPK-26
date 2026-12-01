@@ -1,4 +1,5 @@
 #include <stdio.h>
+#pragma once
 typedef void * Pointer;
 
 typedef int (*CmpFunc)(Pointer data1, Pointer data2);
