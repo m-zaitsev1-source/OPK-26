@@ -97,6 +97,9 @@ Pointer bst_find(BST *tree, Pointer data) {
 
 Pointer bst_insert(BST *tree, Pointer data) {
     BSTNode *new_node = (BSTNode *)malloc(sizeof(BSTNode));
+    if (new_node == NULL) {
+        return NULL; // Memory allocation failed
+    }
     BSTNode *current = tree->root;
     while (current != NULL) {
         int cmp_result = tree->cmp_func(data, current->data);
@@ -135,33 +138,79 @@ Pointer bst_insert(BST *tree, Pointer data) {
 Pointer bst_delete(BST *tree, Pointer data) {
     BSTNode *current = tree->root;
     BSTNode *parent = NULL;
+    int parent_direction = 0; // 0: root, -1: left, 1: right
+    if (data == NULL) {
+        return NULL; // Invalid data
+    }
     while (current != NULL)
-    {
+    {   
         int cmp_result = tree->cmp_func(data, current->data);
         if (cmp_result == 0)
         {
             Pointer old_data = current->data;
-            // Handle deletion logic here (not implemented)
-            BSTNode *temp = current;
-            while(temp->left != NULL){
-                parent = temp;
-                temp = temp->left;
+            if (current->left == NULL && current->right == NULL)
+            {
+                if (parent == NULL)
+                {
+                    tree->root = NULL;
+                }
+                else if (parent_direction == -1)
+                {
+                    parent->left = NULL;
+                }
+                else
+                {
+                    parent->right = NULL;
+                }
             }
-            current->data = temp->data;
-            temp->data = NULL;
-            parent->left = NULL;
-            free(temp);
+            else if (current->left == NULL || current->right == NULL)
+            {
+                BSTNode *child = (current->left != NULL) ? current->left : current->right;
+                if (parent == NULL)
+                {
+                    tree->root = child;
+                }
+                else if (parent_direction == -1)
+                {
+                    parent->left = child;
+                }
+                else
+                {
+                    parent->right = child;
+                }
+            }
+            else
+            {
+                BSTNode *successor_parent = current;
+                BSTNode *successor = current->right;
+                while (successor->left != NULL)
+                {
+                    successor_parent = successor;
+                    successor = successor->left;
+                }
+                current->data = successor->data;
+                if (successor_parent->left == successor)
+                {
+                    successor_parent->left = successor->right;
+                }
+                else
+                {
+                    successor_parent->right = successor->right;
+                }
+            }
             return old_data;
         }
         else if (cmp_result < 0)
         {
             parent = current;
             current = current->left;
+            parent_direction = -1;
         }
         else
         {
             parent = current;
             current = current->right;
+            parent_direction = 1;
         }
     }
     return NULL; // Element not found
