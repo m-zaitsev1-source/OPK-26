@@ -4,23 +4,25 @@
 #include "binary_tree.c"
 #define EPSILON 1e-9
 #define BIG_NUM 100
+
 int _cmp_abs(Pointer data1, Pointer data2) {
     int abs1 = abs(*(int*)data1);
     int abs2 = abs(*(int*)data2);
     return abs1 - abs2;
 }
 
-int _cmp_abs_char(const void *a, const void *b) {
-    int x = abs((signed char)*(const char *)a);
-    int y = abs((signed char)*(const char *)b);
+int _cmp_abs_char(Pointer a, Pointer b) {
+    int x = abs(*(const char *)a);
+    int y = abs(*(const char *)b);
     return (x > y) - (x < y);
 }
 
-int _cmp_abs_double(const void *a, const void *b) {
+int _cmp_abs_double(Pointer a, Pointer b) {
     double x = fabs(*(const double *)a);
     double y = fabs(*(const double *)b);
     return fabs(x - y) < EPSILON ? 0 : (x > y) - (x < y);
 }
+
 int main() {
     int v10 = 10, v4 = 4, vm10 = -10, v12 = 12, v15 = 15, v13 = 13;
     int v5 = 5, vm15 = -15;
