@@ -8,7 +8,12 @@ BST * bst_create(CmpFunc cmp_func) {
     tree->cmp_func = cmp_func;
     return tree;
 }
-
+void _size (Pointer data, Pointer extra_data) {
+    size_t *size = (size_t *)extra_data;
+    if (data != NULL) {
+        (*size)++;
+    }
+}
 void bst_clear(BST *tree) {
     BSTNode * stack[100];
     int top = 0;
@@ -47,36 +52,10 @@ void bst_destroy(BST *tree) {
 size_t bst_size(BST *tree) {
     // Implementation for getting the size of the tree
     size_t size = 0;
-    BSTNode * stack[100];
-    int top = 0;
-    BSTNode *current = tree->root;
-    stack[top] = current;
-    while (current != NULL && top != -1) {
-        if (current->left != NULL) {
-            current = current->left;
-            top++;
-            stack[top] = current;
-        }
-        else {
-            while(stack[top]->right == NULL && top != -1) {
-                if (stack[top]->data != NULL) {
-                    size++;
-                }
-                stack[top] = NULL;
-                top--;
-            }
-            if (top != -1) {
-                if (stack[top]->data != NULL) {
-                size++;
-                }
-                current = stack[top]->right;
-                stack[top] = current;
-            }
-            else {
-                break;
-            }
-            }
-        }
+    if (tree == NULL || tree->root == NULL) {
+        return 0;
+    }
+    bst_foreach(tree, _size, &size);
     return size;
 }
 
@@ -235,9 +214,14 @@ void bst_foreach(BST *tree, void (*foreach_func)(Pointer data, Pointer extra_dat
                 top--;
                 current = stack[top];
                 }
-            foreach_func(stack[top]->data, extra_data);
-            current = current->right;
-            stack[top] = current;
+            if (top != -1) {
+                foreach_func(stack[top]->data, extra_data);
+                current = current->right;
+                stack[top] = current;
+                }
+            else {
+                break;
+            }
             }
         }
 }
