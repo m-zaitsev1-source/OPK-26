@@ -4,6 +4,9 @@
 #include "binary_tree.c"
 #define EPSILON 1e-9
 #define BIG_NUM 100
+void plus(Pointer a, Pointer b) {
+    *(int *)a = *(int *)a + *(int *)b;
+}
 
 int _cmp_abs(Pointer data1, Pointer data2) {
     int abs1 = abs(*(int*)data1);
@@ -70,6 +73,17 @@ int main() {
     size_t size = bst_size(rand_tree);
     assert(size <= BIG_NUM);
     for (int i = 0; i < BIG_NUM; i++) {
+        *arr[i] = *arr[i]+ 1;
+    }
+    int a=1;
+    bst_foreach(rand_tree, plus, &a);
+    for (int i = 0; i < BIG_NUM; i++) {
+        int* result = bst_find(rand_tree, arr[i]);
+        if (result != NULL) {
+            assert(*result == *arr[i]);
+        }
+    }
+    for (int i = 0; i < BIG_NUM; i++) {
         Pointer result = bst_delete(rand_tree, arr[i]);
     }
     size = bst_size(rand_tree);
@@ -78,6 +92,7 @@ int main() {
     for (int i = 0; i < BIG_NUM; i++) {
         free(arr[i]);
     }
+
     // double
     double v10_d = 10.5, v4_d = 4.25, vm10_d = -10.5, v12_d = 12.0, v15_d = 15.75, v13_d = 13.1;
     double v5_d = 5.0, vm15_d = -15.75;
